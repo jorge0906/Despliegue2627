@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: ec2 con SG
+
+Resources:
+  
+  MiVPC:
+    Type: "AWS::EC2::VPC"
+    Properties: 
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: True
+      EnableDnsSupport: True
+      Tags:
+        - Key: entorno
+          Value: pruebas
+
+
+  MiSubred:
+    Type: "AWS::EC2::Subnet"
+    Properties: 
+      VpcId: !Ref MiVPC
+      CidrBlock: 10.0.1.0/24
+      EnableDns64: True
+      MapPublicIpOnLaunch: True
+      AvailabilityZone: !Select 
+        - 0
+        - !GetAZs ''
+      Tags:
+        - Key: entorno
+          Value: pruebas
+
+  
+  WebAppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: "Allow HTTP/HTTPS and SSH inbound and outbound traffic"
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+          
+  
+  WebAppInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-077b05da33b42e8ba # ImageID valid only in us-east-1 region
+      InstanceType: t2.micro
+      KeyName: vockey # <--  key-pair nombre
+      SubnetId: !Ref MiSubred
+      SecurityGroupIds:
+        - !Ref WebAppSecurityGroup

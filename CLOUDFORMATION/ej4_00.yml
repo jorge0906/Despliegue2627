@@ -3,14 +3,17 @@ Description: ec2
 
 Parameters:
   ImageId:
-    Type: String
-    Default: "ami-0c02fb55956c7d316"
-    Description: "ID de la imagen AMI para la instancia EC2"
-    
+    Type: AWS::EC2::Image::Id
+    Description: ID de la AMI que se usará para la instancia
+
 Resources:
   WebAppInstance:
     Type: AWS::EC2::Instance
     Properties:
-      ImageId: ami-0c02fb55956c7d316 # ImageID valid only in us-east-1 region
-      InstanceType: t2.micro
+      ImageId: !Ref ImageId
+      InstanceType: t3.micro
 
+Outputs:
+  InstanceId:
+    Description: ID de la instancia creada
+    Value: !Ref WebAppInstance
